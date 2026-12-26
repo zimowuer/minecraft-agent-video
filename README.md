@@ -26,6 +26,14 @@ bash scripts/smoke_test.sh   # asset-free 6 s render test (180 frames, 720x1280@
 - Minecraft textures are **not** included (Mojang assets). Extract from your own game jar:
   `python3 -I engine/tools/mc_extract.py --jar <path/to/1.21.5.jar>` → `engine/mc-assets/`.
 
+### Windows notes (Git Bash)
+
+- Run `scripts/setup.sh` / `scripts/smoke_test.sh` from **Git Bash**. If `python3` resolves to the Microsoft Store stub, use a real Python (or put a `python3` shim on PATH).
+- `smoke_test.sh` forces `swangle` only on Linux hosts without `/dev/dri`; on Windows the GPU default (`angle`) is kept. If a `swangle` render times out, set `REMOTION_GL=angle`.
+- If Remotion's Chrome Headless Shell download fails (`ECONNRESET` on `remotion.media`), point Remotion at a local browser:
+  `bash scripts/smoke_test.sh --browser "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`
+- `ffmpeg` installed via `winget install Gyan.FFmpeg` lands in the user PATH — open a new terminal before running `setup.sh`.
+
 ## What is inside
 
 | Path | What |

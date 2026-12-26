@@ -22,6 +22,7 @@ Make **Minecraft-style 3D story videos** fully in code. A Remotion + three.js vo
 
 - **Requirements**: Node ≥ 20 (package.json declares 24; Node 22.24 is tested OK), Python 3.10+, `ffmpeg` + `ffprobe`, Pillow + numpy.
 - **No GPU?** `export REMOTION_GL=swangle` (software WebGL). With a GPU keep the default `angle`.
+- **Windows (Git Bash)**: `python3` may be the Microsoft Store stub — use a real Python (e.g. `python` or a `python3` shim). `scripts/smoke_test.sh` keeps GPU `angle` on Windows; if Remotion's Chrome Headless Shell download fails (`ECONNRESET`), rerun with `--browser "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"` (or your Chrome path). If a `swangle` render times out, set `REMOTION_GL=angle`.
 - **Textures are never shipped** (Mojang assets). Extract from the user's own Minecraft Java Edition jar:
   `python3 -I {baseDir}/engine/tools/mc_extract.py --jar <path/to/1.21.5.jar>` → `{baseDir}/engine/mc-assets/`.
   Never commit or share `mc-assets/`, `public/mc-preview/`, `*.png`, `*.ogg`, `*.mp4`.
