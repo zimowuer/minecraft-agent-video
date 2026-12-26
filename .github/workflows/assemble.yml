@@ -36,6 +36,9 @@ jobs:
           UP=/tmp/upstream
           UP_SKILL="$UP/skills/minecraft-story"
 
+          # 0) python deps needed by catalog.py (imports mcq -> gate -> numpy)
+          python3 -m pip install --quiet numpy pillow || python3 -m pip install --quiet --break-system-packages numpy pillow
+
           # 1) engine/ <- upstream engines/minecraft (no node_modules / out / caches)
           mkdir -p engine
           tar -C "$UP/engines/minecraft" \
