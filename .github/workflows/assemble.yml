@@ -1,0 +1,111 @@
+name: Assemble skill package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check guard
+        id: guard
+        run: |
+          if [ -f .skill-assembled ]; then
+            echo "already=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "already=0" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fetch upstream snapshot (pinned)
+        if: steps.guard.outputs.already == '0'
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/upstream.tar.gz \
+            https://codeload.github.com/fahniazz/claude-shorts-skills/tar.gz/63b9d9f9f1d3b43b1cd6a882bb12efff76cc15ee
+          mkdir -p /tmp/upstream
+          tar -xzf /tmp/upstream.tar.gz -C /tmp/upstream --strip-components=1
+      - name: Assemble engine + references
+        if: steps.guard.outputs.already == '0'
+        run: |
+          set -euo pipefail
+          UP=/tmp/upstream
+          UP_SKILL="$UP/skills/minecraft-story"
+
+          # 1) engine/ <- upstream engines/minecraft (no node_modules / out / caches)
+          mkdir -p engine
+          tar -C "$UP/engines/minecraft" \
+            --exclude=node_modules --exclude=out --exclude=__pycache__ --exclude='*.pyc' \
+            -cf - . | tar -C engine -xf -
+
+          # 2) references/: upstream originals (Chinese *.md versions are already in this repo)
+          mkdir -p references/agents
+          cp "$UP_SKILL/CINEMATOGRAPHY.md" references/cinematography.id.md
+          cp "$UP_SKILL/RULES.md" references/rules.id.md
+          cp "$UP_SKILL/VOICE.md" references/voice.id.md
+          cp "$UP_SKILL/SKILL.md" references/director-playbook.id.md
+          cp "$UP_SKILL/agents/"*.md references/agents/
+
+          # 3) captions pipeline + upstream license
+          mkdir -p scripts
+          cp "$UP/skills/cartoon-3d-short/templates/scripts/captions.py" scripts/captions.py
+          cp "$UP/LICENSE" LICENSE
+          chmod +x scripts/setup.sh scripts/smoke_test.sh
+
+          # 4) gotchas: mcshort GOTCHAS + mccheck guide merged into one reference
+          {
+            echo "# GOTCHAS & mccheck guide (merged from engine docs)"
+            echo
+            cat engine/scripts/mcshort/GOTCHAS.md
+            echo
+            echo "---"
+            echo
+            cat engine/scripts/mccheck/README.md
+          } > references/gotchas.md
+
+          # 5) path patches for the single-skill layout
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("engine/demo/render_test.py")
+          s = p.read_text()
+          s = s.replace('ROOT.parents[1] / "skills/cartoon-3d-short/templates/scripts/captions.py"',
+                        'ROOT.parent / "scripts/captions.py"')
+          p.write_text(s)
+
+          p = Path("engine/scripts/mcshort/catalog.py")
+          s = p.read_text()
+          s = s.replace("default ~/.claude/skills/minecraft-story/ENGINE_API.md",
+                        "default <skill>/references/engine-api.md")
+          s = s.replace('Path.home() / ".claude/skills/minecraft-story/ENGINE_API.md"',
+                        'Path(__file__).resolve().parents[3] / "references" / "engine-api.md"')
+          p.write_text(s)
+
+          g = Path("engine/.gitignore")
+          t = g.read_text()
+          if "projects/" not in t.split():
+              g.write_text(t.rstrip("\n") + "\nprojects/\n")
+          PY
+
+          # 6) regenerate the API reference through the patched default path
+          python3 engine/scripts/mcshort/catalog.py
+      - name: Commit assembled package
+        if: steps.guard.outputs.already == '0'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Assemble skill: engine + references from claude-shorts-skills@63b9d9f"
+          fi
+          date -u +"assembled %Y-%m-%dT%H:%M:%SZ" > .skill-assembled
+          git add .skill-assembled
+          git commit -m "Mark package assembled"
+          git push

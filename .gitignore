@@ -1,0 +1,10 @@
+node_modules/
+engine/node_modules/
+engine/out/
+engine/out_smoke.log
+engine/projects/
+engine/mc-assets/
+engine/public/mc-preview/
+__pycache__/
+*.pyc
+.DS_Store

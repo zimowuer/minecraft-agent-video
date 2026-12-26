@@ -1,0 +1,7 @@
+interface:
+  display_name: "MC动画智能体引擎"
+  short_description: "用 Remotion + three.js 体素引擎让 Agent 写镜头/动作 JSON 并逐帧渲染 MC 风格 3D 故事片"
+  default_prompt: "使用 $minecraft-agent-video 帮我做一条 Minecraft 风格 3D 动画短片：先写镜头表和动作，再用体素引擎渲染出来"
+
+policy:
+  allow_implicit_invocation: true
