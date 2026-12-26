@@ -8,7 +8,7 @@ metadata: {"openclaw": {"emoji": "🎬", "homepage": "https://github.com/zimowue
 
 # MC动画智能体引擎
 
-Make **Minecraft-style 3D story videos** fully in code. A Remotion + three.js voxel engine is bundled at `engine/` (i.e. `{baseDir}/engine`): blocks, mobs, 120 acting kinds, camera keys, water/lava, particles and a cinematic post chain (N8AO, bloom, night/storm grade, atmosphere fog) are drawn frame by frame — **no Minecraft client runs while rendering**.
+Make **Minecraft-style 3D story videos** fully in code. A Remotion + three.js voxel engine is bundled at `engine/`: blocks, mobs, 120 acting kinds, camera keys, water/lava, particles and a cinematic post chain (N8AO, bloom, night/storm grade, atmosphere fog) are drawn frame by frame — **no Minecraft client runs while rendering**.
 
 `{baseDir}` = the folder containing this SKILL.md. OpenClaw substitutes it automatically; elsewhere, resolve it as this skill's own directory.
 
@@ -92,7 +92,7 @@ Verified baseline (2 vCPU, 4 GB RAM, no GPU): first full run ≈ 2 min including
 
 `engine/scripts/mcshort/` keeps one story in `projects/<slug>/` (`SCRIPT.md`, `SHOTLIST.md`, `sets/*.voxel.json`, `anim/`, `audio/vo.wav` + `audio/words.json`) and builds it with:
 
-| Step | Command (run in `engine/` = `{baseDir}/engine`) |
+| Step | Command (run in `engine/`) |
 |---|---|
 | New project from SHOTLIST.md | `python3 scripts/mcshort/new_project.py <slug>` |
 | Shotlist timing check | `python3 scripts/mcshort/check_shotlist.py <slug>` |
